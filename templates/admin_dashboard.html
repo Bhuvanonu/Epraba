@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard — ePrabha{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="avatar avatar--admin">{{ session.full_name[0] }}</div>
+      <div>
+        <p class="sidebar-name">{{ session.full_name }}</p>
+        <p class="sidebar-role">🛡 {{ session.role | title }}</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="snav active" href="#pending">Pending Review</a>
+      <a class="snav" href="#editions">Editions</a>
+      {% if session.role == 'admin' %}
+      <a class="snav" href="{{ url_for('manage_users') }}">Manage Users</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="dash-main">
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card stat-card--yellow">
+        <span class="stat-num">{{ stats.submitted }}</span>
+        <span class="stat-lbl">Awaiting Review</span>
+      </div>
+      <div class="stat-card stat-card--green">
+        <span class="stat-num">{{ stats.approved }}</span>
+        <span class="stat-lbl">Approved</span>
+      </div>
+      <div class="stat-card stat-card--blue">
+        <span class="stat-num">{{ stats.published }}</span>
+        <span class="stat-lbl">Published</span>
+      </div>
+    </div>
+
+    <!-- Pending articles -->
+    <section class="dash-card" id="pending">
+      <h2 class="dash-card__title">📬 Pending Review ({{ pending | length }})</h2>
+
+      {% if pending %}
+      <div class="article-queue">
+        {% for a in pending %}
+        <div class="queue-item">
+          <div class="queue-item__head">
+            <span class="badge badge--{{ a['category'] }}">{{ a['category'] }}</span>
+            <span class="ai-score-badge {% if a['ai_score'] >= 80 %}score--high{% else %}score--mid{% endif %}">
+              AI: {{ a['ai_score'] or '?' }}/100
+            </span>
+            <span class="queue-district">{{ a['district_name'] or 'All' }}</span>
+          </div>
+          <h3 class="queue-title">{{ a['title'] }}</h3>
+          <p class="queue-reporter">By {{ a['reporter_name'] }} · {{ a['submitted_at'][:10] if a['submitted_at'] else '' }}</p>
+          <p class="queue-preview">{{ (a['corrected_text'] or a['original_text'])[:200] }}…</p>
+
+          <div class="queue-actions">
+            <a href="{{ url_for('view_article', article_id=a['id']) }}"
+               class="btn btn--sm btn--outline">👁 Full Article</a>
+
+            <form method="POST" action="{{ url_for('approve_article', article_id=a['id']) }}" style="display:inline">
+              <button class="btn btn--sm btn--success">✅ Approve</button>
+            </form>
+
+            <button class="btn btn--sm btn--danger"
+                    onclick="showReject({{ a['id'] }})">❌ Reject</button>
+          </div>
+
+          <!-- Reject modal trigger (inline) -->
+          <div class="reject-panel" id="reject-{{ a['id'] }}" style="display:none">
+            <form method="POST" action="{{ url_for('reject_article', article_id=a['id']) }}">
+              <textarea class="form-input" name="note" rows="2"
+                        placeholder="Reason for rejection…"></textarea>
+              <button class="btn btn--sm btn--danger" type="submit">Confirm Reject</button>
+              <button class="btn btn--sm btn--outline" type="button"
+                      onclick="hideReject({{ a['id'] }})">Cancel</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+        <p class="empty-state">🎉 No articles pending review.</p>
+      {% endif %}
+    </section>
+
+    <!-- Generate edition -->
+    {% if session.role == 'admin' %}
+    <section class="dash-card" id="editions">
+      <h2 class="dash-card__title">📰 Generate New Edition</h2>
+      <form method="POST" action="{{ url_for('generate_edition_route') }}" class="inline-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">District</label>
+            <select class="form-input" name="district_id" required>
+              {% for d in districts %}
+              <option value="{{ d['id'] }}">{{ d['name'] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Edition Date</label>
+            <input class="form-input" type="date" name="edition_date"
+                   value="{{ today }}" required>
+          </div>
+          <div class="form-group form-group--end">
+            <button class="btn btn--primary btn--lg" type="submit">
+              ⚙️ Generate PDF Edition
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+    {% endif %}
+
+    <!-- Recent editions -->
+    <section class="dash-card">
+      <h2 class="dash-card__title">📚 Recent Editions</h2>
+      {% if editions %}
+      <table class="data-table">
+        <thead>
+          <tr><th>Date</th><th>District</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for e in editions %}
+          <tr>
+            <td>{{ e['edition_date'] }}</td>
+            <td>{{ e['district_name'] }}</td>
+            <td><span class="status-tag status-tag--{{ e['status'] }}">{{ e['status'] }}</span></td>
+            <td>
+              {% if e['status'] == 'ready' %}
+              <a href="{{ url_for('viewer', edition_id=e['id']) }}" class="btn btn--sm btn--outline">View</a>
+              <a href="{{ url_for('download_pdf', edition_id=e['id']) }}" class="btn btn--sm btn--outline">PDF</a>
+              <a href="{{ url_for('edition_contents', edition_id=e['id']) }}" class="btn btn--sm btn--outline">Contents</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+        <p class="empty-state">No editions generated yet.</p>
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+
+<script>
+function showReject(id){
+  var el = document.getElementById('reject-'+id);
+  if(el) el.style.display='block';
+}
+function hideReject(id){
+  var el = document.getElementById('reject-'+id);
+  if(el) el.style.display='none';
+}
+</script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Viewer — ePrabha{% endblock %}
+
+{% block content %}
+<div class="viewer-shell">
+  <h2>{{ edition['edition_date'] }} — {{ edition.get('district_name') or edition['district_id'] }}</h2>
+  <iframe srcdoc="{{ html|safe }}" style="width:100%;height:80vh;border:0"></iframe>
+</div>
+{% endblock %}

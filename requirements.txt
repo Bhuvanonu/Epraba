@@ -1,0 +1,6 @@
+flask>=3.0.0
+werkzeug>=3.0.0
+language-tool-python>=2.8.0
+weasyprint>=60.0
+pdf2image>=1.17.0
+Pillow>=10.0.0

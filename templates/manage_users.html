@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Manage Users — ePrabha{% endblock %}
+
+{% block content %}
+<div class="dashboard-shell">
+  <aside class="sidebar">
+    <div class="sidebar-user">
+      <div class="avatar avatar--admin">{{ session.full_name[0] }}</div>
+      <div>
+        <p class="sidebar-name">{{ session.full_name }}</p>
+        <p class="sidebar-role">🛡 Admin</p>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a class="snav" href="{{ url_for('admin_dashboard') }}">← Dashboard</a>
+      <a class="snav active" href="#">Manage Users</a>
+    </nav>
+  </aside>
+
+  <div class="dash-main">
+    <!-- Add user -->
+    <section class="dash-card">
+      <h2 class="dash-card__title">➕ Add New User</h2>
+      <form method="POST" action="{{ url_for('add_user') }}" class="article-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Full Name</label>
+            <input class="form-input" type="text" name="full_name" required placeholder="Full Name">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input class="form-input" type="text" name="username" required placeholder="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" name="password" required placeholder="••••••••">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select class="form-input" name="role">
+              <option value="reporter">Reporter</option>
+              <option value="editor">Editor</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">District (reporters)</label>
+            <select class="form-input" name="district">
+              <option value="">— All —</option>
+              {% for d in districts %}
+              <option value="{{ d['name'] }}">{{ d['name'] }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group form-group--end">
+            <button class="btn btn--primary" type="submit">Add User</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- User list -->
+    <section class="dash-card">
+      <h2 class="dash-card__title">👥 All Users ({{ users | length }})</h2>
+      <table class="data-table">
+        <thead>
+          <tr><th>Name</th><th>Username</th><th>Role</th><th>District</th><th>Joined</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td>{{ u['full_name'] }}</td>
+            <td><code>{{ u['username'] }}</code></td>
+            <td><span class="badge badge--{{ u['role'] }}">{{ u['role'] }}</span></td>
+            <td>{{ u['district'] or '—' }}</td>
+            <td class="td-date">{{ u['created_at'][:10] }}</td>
+            <td>
+              <a href="{{ url_for('edit_user', user_id=u['id']) }}" class="btn btn--sm btn--outline">Edit</a>
+              <form method="POST" action="{{ url_for('delete_user', user_id=u['id']) }}" style="display:inline" onsubmit="return confirm('Delete user?');">
+                <button class="btn btn--sm btn--danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

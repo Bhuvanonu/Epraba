@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}{{ edition['district_name'] }} Edition — {{ edition['edition_date'] }}{% endblock %}
+
+{% block head %}
+<style>
+  main { background: #111; min-height: 100vh; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="viewer-shell" id="viewerShell">
+
+  <!-- Viewer Toolbar -->
+  <div class="viewer-toolbar">
+    <a href="{{ url_for('home') }}" class="viewer-back">← Back</a>
+    <div class="viewer-info">
+      <span class="viewer-paper">ePrabha — {{ edition['district_name'] }}</span>
+      <span class="viewer-date">{{ edition['edition_date'] }}</span>
+    </div>
+    <div class="viewer-controls">
+      <button class="vbtn" id="btnZoomOut" title="Zoom out">－</button>
+      <span class="zoom-label" id="zoomLabel">100%</span>
+      <button class="vbtn" id="btnZoomIn" title="Zoom in">＋</button>
+      <button class="vbtn" id="btnFullscreen" title="Fullscreen">⛶</button>
+      <a href="{{ url_for('download_pdf', edition_id=edition['id']) }}" class="vbtn vbtn--accent">⬇ PDF</a>
+    </div>
+  </div>
+
+  <!-- Page Slider -->
+  <div class="viewer-stage" id="viewerStage">
+    <div class="viewer-track" id="viewerTrack">
+      {% if pages %}
+        {% for page in pages %}
+        <div class="viewer-slide" data-page="{{ page['page_no'] }}">
+          <div class="slide-label">Page {{ page['page_no'] }} — {{ page['page_title'] }}</div>
+          <img class="slide-img"
+               src="{{ url_for('serve_page', filename='ed' ~ edition['id'] ~ '_page' ~ page['page_no'] ~ '.jpg') }}"
+               alt="Page {{ page['page_no'] }}"
+               onerror="this.closest('.viewer-slide').classList.add('slide--error')">
+        </div>
+        {% endfor %}
+      {% else %}
+        {% set demo_pages = [(1,'World & India'),(2,'District News'),(3,'State News'),(4,'Advertisements'),(5,'Sports'),(6,'Movies & Entertainment')] %}
+        {% set demo_widths = [95,80,90,70,85,75,88,65] %}
+        {% for page_no, page_title in demo_pages %}
+        <div class="viewer-slide viewer-slide--demo" data-page="{{ page_no }}">
+          <div class="slide-label">Page {{ page_no }} — {{ page_title }}</div>
+          <div class="demo-page">
+            <div class="demo-page__inner">
+              <div class="demo-masthead">ePrabha · {{ edition['district_name'] }}</div>
+              <h2 class="demo-section">{{ page_title }}</h2>
+              <p class="demo-note">Page image will appear here once the edition PDF is generated.</p>
+              <div class="demo-lines">
+                {% for _ in range(8) %}
+                <div class="demo-line" style="width: {{ demo_widths[loop.index0] }}%"></div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Pagination Bar -->
+  <div class="viewer-pager">
+    <button class="pager-btn" id="btnPrev">‹ Prev</button>
+    <div class="pager-thumbs" id="pagerThumbs">
+      {% set page_labels = ['World','District','State','Ads','Sports','Movies'] %}
+      {% for i in range(pages|length or 6) %}
+      <button class="thumb-btn {% if i==0 %}thumb-btn--active{% endif %}"
+              data-idx="{{ i }}">
+        <span class="thumb-num">{{ i+1 }}</span>
+        <span class="thumb-lbl">{{ page_labels[i] if i < page_labels|length else 'Page '~(i+1) }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <button class="pager-btn" id="btnNext">Next ›</button>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/viewer.js') }}"></script>
+{% endblock %}

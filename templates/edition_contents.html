@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Edition Contents — ePrabha{% endblock %}
+
+{% block content %}
+<div class="container">
+  <h2>Edition: {{ edition['edition_date'] }} — {{ edition.get('district_name') or edition['district_id'] }}</h2>
+  {% if arts %}
+    {% for a, imgs in arts %}
+    <div class="article-card">
+      <h3>{{ a['title'] }}</h3>
+      <p class="meta">By {{ a['reporter_name'] }} · {{ a['published_at'][:10] if a['published_at'] else '—' }}</p>
+      <div class="article-body">{{ a['corrected_text'] or a['original_text'] }}</div>
+      {% if imgs %}
+      <div class="article-images">
+        {% for img in imgs %}
+          <img src="{{ url_for('serve_image', filename=img['filename']) }}" alt="{{ img['caption'] or '' }}" style="max-width:200px;margin:6px">
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <hr>
+    {% endfor %}
+  {% else %}
+    <p class="empty-state">No articles found for this edition.</p>
+  {% endif %}
+</div>
+{% endblock %}

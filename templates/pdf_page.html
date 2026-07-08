@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<style>
+  @page { size: A3 portrait; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Georgia', serif; font-size: 10pt; color: #111; background: #fff; }
+
+  .pdf-page { page-break-after: always; width: 100%; }
+
+  /* Masthead */
+  .pdf-masthead {
+    text-align: center;
+    border-bottom: 3px double #111;
+    padding-bottom: 4px;
+    margin-bottom: 6px;
+  }
+  .pdf-masthead h1 { font-size: 28pt; font-weight: 900; letter-spacing: 3px; }
+  .pdf-masthead .pdf-meta { font-size: 8pt; display: flex; justify-content: space-between; }
+
+  /* Section banner */
+  .section-banner {
+    background: #111; color: #fff;
+    text-align: center; padding: 3px;
+    font-size: 13pt; font-weight: bold;
+    letter-spacing: 2px; margin-bottom: 8px;
+  }
+
+  /* Multi-column grid */
+  .articles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .article-col { border-right: 1px solid #ccc; padding-right: 5px; }
+  .article-col:last-child { border-right: none; }
+
+  .article-headline { font-size: 11pt; font-weight: bold; line-height: 1.2; margin-bottom: 3px; }
+  .article-byline   { font-size: 7pt; color: #555; margin-bottom: 4px; }
+  .article-body     { font-size: 9pt; line-height: 1.5; text-align: justify; }
+  .article-img      { width: 100%; max-height: 60mm; object-fit: cover; margin-bottom: 4px; }
+  .article-divider  { border: none; border-top: 1px solid #ccc; margin: 5px 0; }
+
+  /* Ads page */
+  .ads-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ad-box { border: 2px solid #111; padding: 8px; text-align: center; min-height: 60mm; }
+  .ad-box img { max-width: 100%; max-height: 50mm; object-fit: contain; }
+
+  /* Page number footer */
+  .pdf-footer {
+    position: fixed; bottom: 4mm; width: 100%;
+    font-size: 7pt; display: flex; justify-content: space-between; color: #888;
+    border-top: 1px solid #ccc; padding-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="pdf-page">
+  <!-- Masthead (repeated on every page) -->
+  <div class="pdf-masthead">
+    <h1>ePrabha</h1>
+    <div class="pdf-meta">
+      <span>ಸತ್ಯ · ಸ್ಪಷ್ಟ · ಸಮಗ್ರ</span>
+      <span>{{ edition.district_name }} Edition &nbsp;·&nbsp; Page {{ page_no }}</span>
+      <span>{{ edition.edition_date }}</span>
+    </div>
+  </div>
+
+  <div class="section-banner">{{ page_title | upper }}</div>
+
+  {% if articles %}
+    {% if page_title == 'Advertisements' %}
+    <!-- Ads layout -->
+    <div class="ads-grid">
+      {% for a in articles %}
+      <div class="ad-box">
+        {% set img = a.get('images', [{}])[0] if False else None %}
+        <p style="font-size:14pt;font-weight:bold;">{{ a['title'] }}</p>
+        <p style="font-size:9pt;margin-top:6px;">{{ (a['corrected_text'] or a['original_text'])[:150] }}</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <!-- News multi-column layout -->
+    <div class="articles-grid">
+      {% for a in articles %}
+      <div class="article-col">
+        <h2 class="article-headline">{{ a['title'] }}</h2>
+        <p class="article-byline">By {{ a['reporter_name'] }}</p>
+        <p class="article-body">{{ a['corrected_text'] or a['original_text'] }}</p>
+        {% if not loop.last %}<hr class="article-divider">{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  {% else %}
+    <p style="text-align:center;padding:20mm;color:#aaa;">No articles for this section in today's edition.</p>
+  {% endif %}
+
+  <div class="pdf-footer">
+    <span>ePrabha — {{ edition.district_name }} Edition</span>
+    <span>Page {{ page_no }}</span>
+    <span>Developed by <a href="{{ developer_link }}">Bhuvan G R</a> · BDT College of Engineering</span>
+  </div>
+</div>
+
+</body>
+</html>

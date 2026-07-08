@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Archive — ePrabha{% endblock %}
+
+{% block content %}
+<section class="archive-shell">
+  <div class="section-header">
+    <h2 class="section-title">📚 Edition Archive</h2>
+    <p class="section-sub">Browse past editions by district and date</p>
+  </div>
+
+  {% if editions %}
+  <div class="archive-grid">
+    {% for e in editions %}
+    <div class="archive-card">
+      <div class="archive-card__date">{{ e['edition_date'] }}</div>
+      <div class="archive-card__district">{{ e['district_name'] }}</div>
+      <div class="archive-card__actions">
+        <a href="{{ url_for('viewer', edition_id=e['id']) }}" class="btn btn--sm btn--primary">Read</a>
+        <a href="{{ url_for('download_pdf', edition_id=e['id']) }}" class="btn btn--sm btn--outline">PDF</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="empty-state">No archived editions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

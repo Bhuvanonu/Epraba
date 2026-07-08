@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block title %}ePrabha — Today's Edition{% endblock %}
+
+{% block content %}
+<section class="hero-banner">
+  <div class="hero-inner">
+    <h1 class="hero-headline">Today's ePaper</h1>
+    <p class="hero-date">{{ today }}</p>
+    <p class="hero-sub">Select your district edition below</p>
+  </div>
+  <div class="hero-marquee">
+    <div class="marquee-track">
+      <span>🔴 Breaking: ePrabha now delivers real-time digital editions district-wise across Karnataka</span>
+      <span>📰 Download today's PDF edition for offline reading</span>
+      <span>🤖 AI-powered news correction for accurate reporting</span>
+    </div>
+  </div>
+</section>
+
+<section class="editions-section">
+  <div class="section-header">
+    <h2 class="section-title">District Editions</h2>
+    <p class="section-sub">{{ today }}</p>
+  </div>
+
+  <div class="districts-grid">
+    {% for district in districts %}
+    {% set edition = edition_map.get(district['id']) %}
+    <div class="district-card {% if edition %}district-card--ready{% else %}district-card--pending{% endif %}">
+      <div class="district-card__header">
+        <span class="district-badge">{{ district['code'] }}</span>
+        {% if edition %}
+          <span class="status-dot status-dot--green"></span>
+        {% else %}
+          <span class="status-dot status-dot--gray"></span>
+        {% endif %}
+      </div>
+
+      <div class="district-card__thumb">
+        {% if edition and edition['status'] == 'ready' %}
+          <img src="{{ url_for('serve_page', filename='ed' ~ edition['id'] ~ '_page1.jpg') }}"
+               alt="Cover of {{ district['name'] }} edition"
+               onerror="this.src='/static/images/placeholder.svg'">
+        {% else %}
+          <div class="thumb-placeholder">
+            <span class="thumb-icon">📰</span>
+            <span class="thumb-text">Edition not yet published</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="district-card__body">
+        <h3 class="district-name">{{ district['name'] }}</h3>
+        {% if edition %}
+          <p class="edition-meta">6 Pages &nbsp;·&nbsp; {{ today }}</p>
+          <div class="card-actions">
+            <a href="{{ url_for('viewer', edition_id=edition['id']) }}" class="btn btn--primary">
+              📖 Read Now
+            </a>
+            <a href="{{ url_for('download_pdf', edition_id=edition['id']) }}" class="btn btn--outline">
+              ⬇ PDF
+            </a>
+          </div>
+        {% else %}
+          <p class="edition-meta edition-meta--muted">Coming soon…</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- Latest News Strip -->
+<section class="latest-strip">
+  <div class="latest-strip__label">LATEST</div>
+  <div class="latest-strip__items" id="latestItems">
+    <!-- populated by JS via API or static placeholder -->
+    <span class="latest-item">ePrabha AI system live across all districts</span>
+    <span class="latest-item">BDT College of Engineering launches digital newsroom</span>
+    <span class="latest-item">Subscribe for instant edition alerts</span>
+  </div>
+</section>
+{% endblock %}

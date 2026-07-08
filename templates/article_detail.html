@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Review: {{ article['title'] }}{% endblock %}
+
+{% block content %}
+<div class="review-shell">
+  <div class="review-card">
+    <a href="{{ url_for('admin_dashboard') }}" class="back-link">← Back to Dashboard</a>
+
+    <div class="review-header">
+      <span class="badge badge--{{ article['category'] }}">{{ article['category'] }}</span>
+      <span class="status-tag status-tag--{{ article['status'] }}">{{ article['status'] }}</span>
+      {% if article['ai_score'] is not none %}
+      <span class="ai-score-badge {% if article['ai_score'] >= 80 %}score--high{% else %}score--mid{% endif %}">
+        AI Score: {{ article['ai_score'] }}/100
+      </span>
+      {% endif %}
+    </div>
+
+    <h1 class="review-title">{{ article['title'] }}</h1>
+    <p class="review-meta">
+      By <strong>{{ article['reporter_name'] }}</strong>
+      in <strong>{{ article['district_name'] or 'All Districts' }}</strong>
+      · Submitted {{ article['submitted_at'][:10] if article['submitted_at'] else '—' }}
+    </p>
+
+    {% if images %}
+    <div class="review-images">
+      {% for img in images %}
+      <img src="{{ url_for('serve_image', filename=img['filename']) }}"
+           alt="{{ img['caption'] or 'Article image' }}"
+           class="review-img">
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Side-by-side text comparison -->
+    <div class="text-compare">
+      <div class="text-col">
+        <h3 class="text-col__title">Original</h3>
+        <div class="text-body">{{ article['original_text'] }}</div>
+      </div>
+      <div class="text-col text-col--corrected">
+        <h3 class="text-col__title">AI Corrected</h3>
+        <div class="text-body">{{ article['corrected_text'] or article['original_text'] }}</div>
+      </div>
+    </div>
+
+    {% if article['status'] == 'submitted' %}
+    <div class="review-actions">
+      <form method="POST" action="{{ url_for('approve_article', article_id=article['id']) }}" style="display:inline">
+        <button class="btn btn--primary btn--lg">✅ Approve Article</button>
+      </form>
+
+      <form method="POST" action="{{ url_for('reject_article', article_id=article['id']) }}">
+        <textarea class="form-input" name="note" rows="2"
+                  placeholder="Rejection reason…" style="margin-bottom:.5rem"></textarea>
+        <button class="btn btn--danger">❌ Reject</button>
+      </form>
+    </div>
+    {% endif %}
+
+    {% if article['rejection_note'] %}
+    <div class="rejection-note">
+      <strong>Rejection reason:</strong> {{ article['rejection_note'] }}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
